@@ -1,6 +1,3 @@
-/* Turbo Games - ASCII eyes background player.
-   Data eyes-data.js e ache (python tools/ascii_eyes.py diye banano). Eyes blink kore,
-   edik-odik dekhe, ar mouse/touch follow kore. */
 (function () {
   var D = window.EYES_DATA;
   var canvas = document.getElementById('eyesBg');

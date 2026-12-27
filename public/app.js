@@ -1,12 +1,8 @@
-/* Turbo Games frontend.
-   Visitors: read-only (published games + ad settings).
-   Admin (one account): signs in with Supabase, then adds/edits/removes games straight from the browser.
-   Permissions are enforced by the database (see supabase/setup.sql), not by this file. */
 const CONFIG = {
   SUPABASE_URL: 'https://aecpasdlvmalshekkkir.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_dhzXbX4BcD_ng5dVWhrM5A_B2GImf8h', // public (publishable) key: safe in the browser
 };
-const CONTACT_EMAIL = (window.SITE_CONFIG && window.SITE_CONFIG.CONTACT_EMAIL) || 'hello@example.com'; // set it in config.js
+const CONTACT_EMAIL = (window.SITE_CONFIG && window.SITE_CONFIG.CONTACT_EMAIL) || 'sayvixaofficial@gmail.com'; // set it in config.js
 const BUCKET = 'games';
 const SEED = []; // no hard-coded games: every game is uploaded from the Admin panel
 const FILE_OK = /^[A-Za-z0-9!_.*'()\-\/]+$/;      // characters Supabase Storage accepts in file names
