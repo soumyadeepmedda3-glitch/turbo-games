@@ -1,0 +1,10 @@
+name = "turbo-games-api"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+[[r2_buckets]]
+binding = "GAMES"
+bucket_name = "turbo-games-files"
+
+[vars]
+# Set SUPABASE_URL, SUPABASE_ANON_KEY and ADMIN_EMAIL with `wrangler secret put` / vars.
