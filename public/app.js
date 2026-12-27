@@ -313,8 +313,9 @@ function setupSubmit() {
   const body = ['Game name:', 'Your name / studio:', 'WhatsApp number (with country code):', 'Email:', 'Category:',
     'Short description (2-3 lines):', 'Controls (keyboard / mouse / touch):', 'Game ZIP or Drive/WeTransfer link:',
     '', 'I confirm that I own this game or have permission to publish it: YES', '', '(Please attach the thumbnail image and the game ZIP)'].join('\n');
-  $('submitMail').href = 'mailto:' + CONTACT_EMAIL + '?subject=' + encodeURIComponent('Game submission: <game name>') + '&body=' + encodeURIComponent(body);
-  $('submitEmail').textContent = CONTACT_EMAIL;
+  const href = 'mailto:' + CONTACT_EMAIL + '?subject=' + encodeURIComponent('Game submission: <game name>') + '&body=' + encodeURIComponent(body);
+  document.querySelectorAll('.submit-mail-link').forEach((a) => { a.href = href; });
+  document.querySelectorAll('.submit-email-text').forEach((b) => { b.textContent = CONTACT_EMAIL; });
   $('contactLink').href = 'mailto:' + CONTACT_EMAIL;
 }
 
