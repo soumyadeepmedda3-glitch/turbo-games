@@ -6,7 +6,7 @@ const CONFIG = {
   SUPABASE_URL: 'https://aecpasdlvmalshekkkir.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_dhzXbX4BcD_ng5dVWhrM5A_B2GImf8h', // public (publishable) key: safe in the browser
 };
-const CONTACT_EMAIL = 'sayvixaofficial@gmail.com'; // <-- CHANGE THIS to your real email (used by "Submit Game" and Contact)
+const CONTACT_EMAIL = (window.SITE_CONFIG && window.SITE_CONFIG.CONTACT_EMAIL) || 'hello@example.com'; // set it in config.js
 const BUCKET = 'games';
 const SEED = []; // no hard-coded games: every game is uploaded from the Admin panel
 const FILE_OK = /^[A-Za-z0-9!_.*'()\-\/]+$/;      // characters Supabase Storage accepts in file names
@@ -18,11 +18,9 @@ function slugify(t) { return t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace
 function setMsg(t) { $('uploadMsg').textContent = t; }
 function mime(p) {
   const e = p.split('.').pop().toLowerCase();
-  return ({
-    html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', png: 'image/png', jpg: 'image/jpeg',
+  return ({ html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', png: 'image/png', jpg: 'image/jpeg',
     jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml', glb: 'model/gltf-binary', gltf: 'model/gltf+json',
-    mp3: 'audio/mpeg', ogg: 'audio/ogg', wav: 'audio/wav', mp4: 'video/mp4', webm: 'video/webm', wasm: 'application/wasm'
-  })[e] || 'application/octet-stream';
+    mp3: 'audio/mpeg', ogg: 'audio/ogg', wav: 'audio/wav', mp4: 'video/mp4', webm: 'video/webm', wasm: 'application/wasm' })[e] || 'application/octet-stream';
 }
 
 /* ---------------- public site ---------------- */
@@ -219,7 +217,7 @@ $('uploadZip').onclick = async () => {
     setMsg('Game uploaded and published. You can add another game now.');
     await loadGames(); await refreshManage();
   } catch (e) {
-    if (created) { try { await purgeGame(created); } catch { } }
+    if (created) { try { await purgeGame(created); } catch {} }
     setMsg('Upload failed: ' + e.message);
   }
 };
@@ -247,7 +245,7 @@ async function refreshManage() {
   const rows = [...SEED.map((g) => ({ ...g, _seed: true })), ...adminGames];
   $('manageList').innerHTML = rows.map((g) => `<div class="manage-row"><span><b>${esc(g.title)}</b><br><small>${esc(g.category)} · ${g._seed ? 'Bundled' : g.published ? 'Published' : 'Draft'} · ${esc(g.kind)}</small></span>
     <span class="row-actions"><button class="outline sm" data-act="preview" data-id="${esc(g.id)}">Preview</button>${g._seed ? '' :
-      `<button class="outline sm" data-act="edit" data-id="${esc(g.id)}">Edit</button><button class="outline sm" data-act="toggle" data-id="${esc(g.id)}">${g.published ? 'Unpublish' : 'Publish'}</button><button class="danger" data-act="delete" data-id="${esc(g.id)}">Delete</button>`}</span></div>`).join('');
+    `<button class="outline sm" data-act="edit" data-id="${esc(g.id)}">Edit</button><button class="outline sm" data-act="toggle" data-id="${esc(g.id)}">${g.published ? 'Unpublish' : 'Publish'}</button><button class="danger" data-act="delete" data-id="${esc(g.id)}">Delete</button>`}</span></div>`).join('');
 }
 $('manageList').onclick = async (e) => {
   const b = e.target.closest('button[data-act]');
@@ -319,6 +317,13 @@ function setupSubmit() {
   $('submitEmail').textContent = CONTACT_EMAIL;
   $('contactLink').href = 'mailto:' + CONTACT_EMAIL;
 }
+
+document.querySelectorAll('.submit-open').forEach((a) => (a.onclick = (e) => { e.preventDefault(); $('submitModal').hidden = false; }));
+$('submitClose').onclick = () => { $('submitModal').hidden = true; };
+$('submitModal').onclick = (e) => { if (e.target === $('submitModal')) $('submitModal').hidden = true; };
+document.querySelectorAll('[data-clear]').forEach((b) => (b.onclick = () => { $(b.dataset.clear).value = ''; }));
+$('clearForm').onclick = () => { clearAddForm(); setMsg(''); };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('submitModal').hidden = true; $('adminModal').hidden = true; } });
 
 /* ---------------- start ---------------- */
 setupSubmit();
