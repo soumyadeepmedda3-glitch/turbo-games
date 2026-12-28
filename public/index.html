@@ -1,14 +1,262 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Play free browser games on Turbo Games."><title>Turbo Games — Play Free Online Games</title><link rel="stylesheet" href="styles.css"></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b12">
+<meta name="description" content="Play free browser games instantly on Turbo Games. No downloads. Racing, arcade, action and more.">
+<meta property="og:title" content="Turbo Games — Play Free Online Games">
+<meta property="og:description" content="Play free browser games instantly. No downloads, no installs.">
+<meta property="og:type" content="website">
+<title>Turbo Games — Play Free Online Games</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff6b35'/%3E%3Cpath d='M36 8 16 36h14l-4 20 22-30H34z' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.7-9.6-9.3C.9 8.2 2.6 4.5 6.2 4.5c2 0 3.5 1.1 4.3 2.3.3.4.5.8 1.5.8s1.2-.4 1.5-.8c.8-1.2 2.3-2.3 4.3-2.3 3.6 0 5.3 3.7 3.8 7.2C19.5 16.3 12 21 12 21z"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.2L6 21z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.7-7 10-7 10 7 10 7-3.7 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+</svg>
+
 <canvas id="eyesBg" aria-hidden="true"></canvas>
-<header class="top"><a class="brand" href="index.html"><span class="brand-mark">TG</span><span>TURBO<span class="accent"> GAMES</span></span></a><nav><a href="#games">Games</a><a href="#about">About</a><a href="#submit" class="submit-open">Submit Game</a><button id="adminOpen" class="outline" hidden>Admin</button></nav></header>
-<main><section class="hero"><div class="hero-copy"><div class="eyebrow">YOUR NEXT PLAYGROUND</div><h1>PLAY HARD.<br><span class="accent">GO TURBO.</span></h1><p>Jump into the action. Discover browser games and play instantly — no downloads needed.</p><a class="primary" href="#games">Explore games <span>↗</span></a><div class="hero-stats"><div><b id="gameCount">1</b><small>GAMES LIVE</small></div><div><b>FREE</b><small>TO PLAY</small></div><div><b>WEB</b><small>BASED</small></div></div></div><div class="hero-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="hero-chip">⚡ BROWSER GAMING</div><div class="hero-car">🏎️</div><div class="speed-lines"></div><div class="hero-bottom">PRESS PLAY. OWN THE TRACK.</div></div></section>
-<section class="ad-slot" id="topAd" hidden><span>ADVERTISEMENT</span><div id="topAdContent">Your ad space</div></section>
-<section class="section" id="games"><div class="section-head"><div><div class="eyebrow">THE ARCADE</div><h2>Choose your <span class="accent">game.</span></h2></div><div class="filters"><input id="search" placeholder="Search games…" aria-label="Search games"><select id="category"><option value="all">All categories</option><option>Racing</option><option>Arcade</option><option>Action</option><option>Other</option></select></div></div><div id="gameGrid" class="game-grid"></div><div id="empty" class="empty" hidden>No games found. Try another search.</div></section>
-<section class="ad-slot ad-wide" id="bottomAd" hidden><span>ADVERTISEMENT</span><div id="bottomAdContent">Your ad space</div></section>
-<section class="about" id="about"><div><div class="eyebrow">BUILT FOR PLAYERS</div><h2>Small clicks.<br><span class="accent">Big adventures.</span></h2></div><p>Turbo Games is a growing home for quick, fun browser games. More games will be added over time.</p></section>
-<section class="submit" id="submit"><div><div class="eyebrow">PUBLISH WITH US</div><h2>Upload <span class="accent">your game.</span></h2><p>Made a browser game? Email it to us and we will review it and publish it on Turbo Games. Send the details listed here. No login or account needed.</p><a class="primary-link submit-mail-link" href="mailto:">Email us your game ↗</a><p class="submit-email">Or write to: <b class="submit-email-text"></b></p></div><div class="submit-card"><h3>What to send</h3><ul><li><b>Game name</b> and your name or studio name</li><li><b>WhatsApp number</b> with country code, and your email</li><li><b>Category</b> (Racing, Arcade, Action, Puzzle…)</li><li><b>Description</b> (2–3 lines) and <b>controls</b> (keyboard / mouse / touch)</li><li><b>Game build:</b> one ZIP with <code>index.html</code> at the top (HTML5, WebGL, Three.js, Phaser, Unity WebGL). If it is bigger than 25 MB, send a Google Drive or WeTransfer link</li><li><b>Thumbnail:</b> PNG or JPG, under 2 MB</li><li>File names: only letters, numbers and <code>- _ .</code> (no spaces)</li><li>Confirm that <b>you own the game</b> (code, art, music) or have permission to publish it</li></ul></div></section></main>
-<footer><a class="brand" href="index.html"><span class="brand-mark">TG</span>TURBO<span class="accent"> GAMES</span></a><span>© <span id="year"></span> Turbo Games</span><div><a href="#submit" class="submit-open">Submit Game</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a id="contactLink" href="mailto:hello@example.com">Contact</a></div></footer>
-<div id="player" class="player" hidden><div class="player-bar"><button id="back">← Back</button><b id="playingTitle">Game</b><button id="fullscreen">⛶ Fullscreen</button></div><iframe id="gameFrame" title="Game player" allow="autoplay; fullscreen; gamepad; accelerometer; gyroscope" allowfullscreen></iframe></div>
-<div id="submitModal" class="modal" hidden><div class="modal-card"><button class="close" id="submitClose">×</button><div class="eyebrow">PUBLISH WITH US</div><h2>Upload <span class="accent">your game.</span></h2><p class="muted">Made a browser game? Email it to us and we will review it and publish it on Turbo Games. No login needed. Please send:</p><ul class="send-list"><li><b>Game name</b> and your name or studio name</li><li><b>WhatsApp number</b> with country code, and your email</li><li><b>Category</b> (Racing, Arcade, Action, Puzzle…)</li><li><b>Description</b> (2–3 lines) and <b>controls</b> (keyboard / mouse / touch)</li><li><b>Game build:</b> one ZIP with <code>index.html</code> at the top (HTML5, WebGL, Three.js, Phaser, Unity WebGL). If it is bigger than 25 MB, send a Google Drive or WeTransfer link</li><li><b>Thumbnail:</b> PNG or JPG, under 2 MB</li><li>File names: only letters, numbers and <code>- _ .</code> (no spaces)</li><li>Confirm that <b>you own the game</b> (code, art, music) or have permission to publish it</li></ul><a class="primary-link submit-mail-link" href="mailto:">Email us your game ↗</a><p class="submit-email muted">Or write to: <b class="submit-email-text"></b></p></div></div>
-<div id="adminModal" class="modal" hidden><div class="modal-card"><button class="close" id="adminClose">×</button><div class="eyebrow">OWNER ACCESS</div><h2>Admin <span class="accent">panel</span></h2><p class="muted">Owner login only.</p><div id="loginBox"><label>Admin email (username)<input id="email" type="email" autocomplete="username" placeholder="admin@example.com"></label><label>Password<input id="password" type="password" autocomplete="current-password" placeholder="Password"></label><button id="login" class="primary full">Sign in</button><p id="loginMsg" class="message"></p></div><div id="adminBox" hidden><div class="admin-tabs"><button class="tab active" data-tab="add">Add game</button><button class="tab" data-tab="manage">Manage games</button><button class="tab" data-tab="ads">Ads</button></div><div id="addTab"><label>Game title<input id="newTitle" placeholder="My new game"></label><label>Category<select id="newCategory"><option>Racing</option><option>Arcade</option><option>Action</option><option>Other</option></select></label><label>Short description<input id="newDescription" placeholder="A quick description"></label><label>Thumbnail (upload image, max 2 MB)<input id="newImageFile" type="file" accept="image/*"></label><button type="button" class="outline sm clear-file" data-clear="newImageFile">✕ Remove selected file</button><label>…or thumbnail URL<input id="newImage" type="url" placeholder="https://… (optional)"></label><label>Upload game ZIP<input id="zipFile" type="file" accept=".zip,application/zip"></label><button type="button" class="outline sm clear-file" data-clear="zipFile">✕ Remove selected file</button><div class="muted tiny">ZIP must contain an index.html. Files are extracted in your browser and uploaded to your private Supabase storage.</div><button id="uploadZip" class="primary full">Upload ZIP game</button><div class="or">OR ADD AN EXTERNAL GAME URL</div><label>Game URL<input id="externalUrl" type="url" placeholder="https://example.com/game/"></label><button id="addUrl" class="outline full">Add game URL</button><button type="button" id="clearForm" class="outline full">Clear whole form</button><p id="uploadMsg" class="message"></p></div><div id="manageTab" hidden><div id="manageList"></div><div id="editBox" hidden><label>Title<input id="editTitle"></label><label>Category<select id="editCategory"><option>Racing</option><option>Arcade</option><option>Action</option><option>Other</option></select></label><label>Description<textarea id="editDescription" rows="3"></textarea></label><label>New thumbnail (optional)<input id="editImageFile" type="file" accept="image/*"></label><button type="button" class="outline sm clear-file" data-clear="editImageFile">✕ Remove selected file</button><button id="saveEdit" class="primary full">Save changes</button><button id="cancelEdit" class="outline full">Cancel</button><p id="editMsg" class="message"></p></div></div><div id="adsTab" hidden><label>Top ad HTML / script<textarea id="topAdCode" rows="3" placeholder="Paste approved ad snippet"></textarea></label><label class="check"><input type="checkbox" id="topAdOn"> Show top ad</label><label>Bottom ad HTML / script<textarea id="bottomAdCode" rows="3" placeholder="Paste approved ad snippet"></textarea></label><label class="check"><input type="checkbox" id="bottomAdOn"> Show bottom ad</label><button id="saveAds" class="primary full">Save ad placements</button><p class="muted tiny">Only paste code from an ad network you trust. Ads are displayed outside the game frame.</p></div><button id="logout" class="outline full">Sign out</button></div></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="eyes-data.js"></script><script src="eyes-bg.js"></script><script src="config.js"></script><script src="app.js"></script></body></html>
+
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="/"><span class="brand-mark">TG</span><span class="brand-text">TURBO<b>GAMES</b></span></a>
+    <nav class="links" id="mainNav">
+      <a href="#games">Games</a><a href="#about">About</a><a href="#submit" class="submit-open">Submit Game</a>
+    </nav>
+    <div class="head-actions">
+      <button id="searchJump" class="icon-btn" aria-label="Search games"><svg class="ico"><use href="#i-search"/></svg></button>
+      <div id="authArea"><button id="loginOpen" class="btn primary sm">Login</button></div>
+      <button id="menuBtn" class="icon-btn menu-btn" aria-label="Menu"><svg class="ico"><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow">YOUR NEXT PLAYGROUND</div>
+      <h1>PLAY HARD.<br><span class="grad">GO TURBO.</span></h1>
+      <p class="lead">Jump into the action. Discover browser games and play instantly — free, with no downloads.</p>
+      <div class="cta">
+        <a class="btn primary lg" href="#games">Explore games</a>
+        <a class="btn ghost lg submit-open" href="#submit">Submit your game</a>
+      </div>
+      <div class="hero-stats">
+        <div><b id="gameCount">0</b><small>GAMES</small></div>
+        <div><b id="playCount">0</b><small>TOTAL PLAYS</small></div>
+        <div><b>FREE</b><small>TO PLAY</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ad-slot" id="topAd" hidden><span>ADVERTISEMENT</span><div id="topAdContent"></div></section>
+
+  <section class="block" id="trendingBlock" hidden>
+    <div class="block-head"><div><div class="eyebrow">MOST PLAYED</div><h2>Trending <span class="grad">now</span></h2></div></div>
+    <div class="row" id="trendingRow"></div>
+  </section>
+
+  <section class="block" id="games">
+    <div class="block-head"><div><div class="eyebrow">THE ARCADE</div><h2>Choose your <span class="grad">game</span></h2></div></div>
+    <div class="toolbar">
+      <label class="search"><svg class="ico"><use href="#i-search"/></svg><input id="search" type="search" placeholder="Search games…" autocomplete="off"></label>
+      <select id="sort" aria-label="Sort games"><option value="views">Most played</option><option value="new">Newest</option><option value="likes">Most liked</option></select>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="grid" id="gameGrid"></div>
+    <div class="empty" id="empty" hidden>No games found.</div>
+    <div class="more"><span id="shownInfo" class="muted"></span><button id="showMore" class="btn ghost" hidden>Show more games</button></div>
+  </section>
+
+  <section class="ad-slot ad-wide" id="bottomAd" hidden><span>ADVERTISEMENT</span><div id="bottomAdContent"></div></section>
+
+  <section class="block about" id="about">
+    <div class="eyebrow">BUILT FOR PLAYERS</div>
+    <h2>Small clicks. <span class="grad">Big adventures.</span></h2>
+    <p class="lead">Turbo Games is a growing home for quick, fun browser games. Play anything for free — no account needed. Create a free account to like and save your favourites, or to publish your own game.</p>
+  </section>
+
+  <section class="block submit" id="submit">
+    <div>
+      <div class="eyebrow">PUBLISH WITH US</div>
+      <h2>Upload <span class="grad">your game.</span></h2>
+      <p class="lead">Made a browser game? Create a free account, tell us about it, and send us the files. We test it, publish it, and you can track your game's plays and earnings from your account.</p>
+      <button class="btn primary lg submit-open">Submit your game</button>
+    </div>
+    <div class="card-lite">
+      <h3>How it works</h3>
+      <ol class="steps">
+        <li><b>Log in</b> or create a free account.</li>
+        <li><b>Send your request</b> with the game name, WhatsApp number and description.</li>
+        <li><b>Email us the game ZIP</b> and a thumbnail.</li>
+        <li>Your request shows as <b>Pending</b> while we test it.</li>
+        <li>Once it is <b>live</b>, see its plays graph and credits in your account.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="foot">
+    <a class="brand" href="/"><span class="brand-mark">TG</span><span class="brand-text">TURBO<b>GAMES</b></span></a>
+    <div class="foot-links"><a href="#games">Games</a><a href="#submit" class="submit-open">Submit Game</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a id="contactLink" href="mailto:">Contact</a></div>
+    <small>© <span id="year"></span> Turbo Games</small>
+  </div>
+</footer>
+
+<div id="toast" class="toast" hidden></div>
+
+<!-- Player -->
+<div id="player" class="player" hidden>
+  <div class="player-bar">
+    <button id="back" class="icon-btn" aria-label="Back"><svg class="ico"><use href="#i-back"/></svg></button>
+    <div class="player-title"><b id="playingTitle"></b><small id="playingMeta"></small></div>
+    <div class="player-actions">
+      <button id="pLike" class="act" aria-label="Like"><svg class="ico"><use href="#i-heart"/></svg><span id="pLikeN">0</span></button>
+      <button id="pSave" class="act" aria-label="Save"><svg class="ico"><use href="#i-bookmark"/></svg></button>
+      <button id="fullscreen" class="act" aria-label="Fullscreen"><svg class="ico"><use href="#i-expand"/></svg></button>
+    </div>
+  </div>
+  <iframe id="gameFrame" title="Game" allow="fullscreen; gamepad; autoplay; accelerometer; gyroscope" allowfullscreen></iframe>
+</div>
+
+<!-- Login / sign up / reset -->
+<div id="authModal" class="modal" hidden><div class="sheet narrow">
+  <button class="x" data-close="authModal" aria-label="Close">×</button>
+  <div class="eyebrow" id="authEyebrow">WELCOME</div>
+  <h2 id="authTitle">Login</h2>
+  <p class="muted" id="authNote"></p>
+  <div class="seg" id="authTabs"><button type="button" data-auth="login" class="on">Login</button><button type="button" data-auth="signup">Sign up</button></div>
+  <form id="authForm" novalidate>
+    <label id="emailRow">Email<input id="authEmail" type="email" autocomplete="email" placeholder="you@gmail.com"></label>
+    <label id="passRow"><span id="passLabel">Password</span><input id="authPass" type="password" autocomplete="current-password" placeholder="At least 8 characters"></label>
+    <button id="authGo" class="btn primary full" type="submit">Login</button>
+    <button type="button" id="forgotLink" class="link">Forgot password?</button>
+    <button type="button" id="backToLogin" class="link" hidden>← Back to login</button>
+    <p id="authMsg" class="msg"></p>
+  </form>
+</div></div>
+
+<!-- My account -->
+<div id="accountModal" class="modal" hidden><div class="sheet wide">
+  <button class="x" data-close="accountModal" aria-label="Close">×</button>
+  <div class="acc-head"><div class="avatar big" id="accAvatar">?</div><div><b id="accEmail"></b><small class="muted" id="accRole">Player</small></div>
+    <div class="acc-btns"><button id="openAdmin" class="btn ghost sm" hidden>Admin panel</button><button id="logout" class="btn ghost sm">Sign out</button></div></div>
+  <div class="seg tabs" id="accTabs"><button data-acc="saved" class="on">Saved</button><button data-acc="subs">My requests</button><button data-acc="mine">My games</button><button data-acc="money">Earnings</button></div>
+  <div id="accSaved"></div><div id="accSubs" hidden></div><div id="accMine" hidden></div><div id="accMoney" hidden></div>
+</div></div>
+
+<!-- Submit a game -->
+<div id="submitModal" class="modal" hidden><div class="sheet">
+  <button class="x" data-close="submitModal" aria-label="Close">×</button>
+  <div class="eyebrow">PUBLISH WITH US</div>
+  <h2>Upload <span class="grad">your game.</span></h2>
+  <div id="submitLocked">
+    <p class="muted">Please log in first. It is free and takes a minute. After you log in you can send us your game.</p>
+    <button id="submitLogin" class="btn primary full">Login / Sign up</button>
+  </div>
+  <div id="submitForm" hidden>
+    <p class="muted">Fill this in so we can track your request. Then your email app opens: attach the game ZIP and thumbnail and send.</p>
+    <div class="two">
+      <label>Game name<input id="sName" maxlength="100"></label>
+      <label>Category<select id="sCat"><option>Racing</option><option>Arcade</option><option>Action</option><option>Puzzle</option><option>Other</option></select></label>
+    </div>
+    <label>WhatsApp number (with country code)<input id="sWa" type="tel" placeholder="+91 98765 43210" maxlength="30"></label>
+    <label>Short description + controls<textarea id="sDesc" rows="3" maxlength="1000"></textarea></label>
+    <label>Download link (optional, if the ZIP is over 25 MB)<input id="sLink" type="url" placeholder="https://drive.google.com/…"></label>
+    <details class="send"><summary>What to attach in the email</summary><ul>
+      <li>One <b>ZIP</b> with <code>index.html</code> at the top (HTML5, WebGL, Three.js, Phaser, Unity WebGL)</li>
+      <li>A <b>thumbnail</b> (PNG or JPG, under 2 MB)</li>
+      <li>File names: only letters, numbers and <code>- _ .</code>, no spaces</li>
+      <li>You must <b>own the game</b> (code, art, music) or have permission to publish it</li></ul></details>
+    <button id="sGo" class="btn primary full">Save request &amp; open email</button>
+    <p id="sMsg" class="msg"></p>
+  </div>
+</div></div>
+
+<!-- Admin panel -->
+<div id="adminModal" class="modal" hidden><div class="sheet wide">
+  <button class="x" data-close="adminModal" aria-label="Close">×</button>
+  <div class="eyebrow">OWNER ACCESS</div><h2>Admin <span class="grad">panel</span></h2>
+  <div id="adminLocked" class="muted" hidden>Please log in with the admin account first.<br><button id="adminLogin" class="btn primary" style="margin-top:12px">Login</button></div>
+  <div id="adminBox" hidden>
+    <div class="seg tabs" id="adminTabs"><button data-tab="add" class="on">Add game</button><button data-tab="manage">Manage games</button><button data-tab="subs">Requests</button><button data-tab="credits">Earnings</button><button data-tab="ads">Ads</button></div>
+
+    <div id="addTab">
+      <div class="two"><label>Game title<input id="newTitle" maxlength="100"></label>
+        <label>Category<select id="newCategory"><option>Racing</option><option>Arcade</option><option>Action</option><option>Puzzle</option><option>Other</option></select></label></div>
+      <label>Short description<textarea id="newDescription" rows="2"></textarea></label>
+      <label>Game owner's email (the user who submitted it, optional)<input id="newOwner" type="email" placeholder="user@gmail.com"></label>
+      <label>Thumbnail (upload image, max 2 MB)<input id="newImageFile" type="file" accept="image/*"></label>
+      <button type="button" class="btn ghost sm" data-clear="newImageFile">✕ Remove selected file</button>
+      <label>…or thumbnail URL<input id="newImage" type="url" placeholder="https://… (optional)"></label>
+      <label>Upload game ZIP<input id="zipFile" type="file" accept=".zip"></label>
+      <button type="button" class="btn ghost sm" data-clear="zipFile">✕ Remove selected file</button>
+      <p class="muted small">ZIP must contain an index.html (top level or one folder deep). Files go to your private Supabase storage.</p>
+      <button id="uploadZip" class="btn primary full">Upload ZIP game</button>
+      <div class="or">OR ADD AN EXTERNAL GAME URL</div>
+      <label>Game URL<input id="externalUrl" type="url" placeholder="https://…"></label>
+      <button id="addUrl" class="btn ghost full">Add game URL</button>
+      <button id="clearForm" class="btn ghost full" type="button">Clear whole form</button>
+      <p id="uploadMsg" class="msg"></p>
+    </div>
+
+    <div id="manageTab" hidden>
+      <div id="manageList"></div>
+      <div id="editBox" hidden>
+        <label>Title<input id="editTitle"></label>
+        <label>Category<select id="editCategory"><option>Racing</option><option>Arcade</option><option>Action</option><option>Puzzle</option><option>Other</option></select></label>
+        <label>Description<textarea id="editDescription" rows="3"></textarea></label>
+        <label>Owner's email<input id="editOwner" type="email"></label>
+        <label>New thumbnail (optional)<input id="editImageFile" type="file" accept="image/*"></label>
+        <button type="button" class="btn ghost sm" data-clear="editImageFile">✕ Remove selected file</button>
+        <button id="saveEdit" class="btn primary full">Save changes</button>
+        <button id="cancelEdit" class="btn ghost full">Cancel</button>
+        <p id="editMsg" class="msg"></p>
+      </div>
+    </div>
+
+    <div id="subsTab" hidden><div id="subsList"></div></div>
+
+    <div id="creditsTab" hidden>
+      <div class="two"><label>User email<input id="crEmail" type="email" placeholder="user@gmail.com"></label>
+        <label>Game (optional)<select id="crGame"></select></label></div>
+      <div class="two"><label>Type<select id="crKind"><option value="credit">Credit (earned)</option><option value="payout">Payout (paid to user)</option></select></label>
+        <label>Amount (₹)<input id="crAmount" type="number" min="0.01" step="0.01"></label></div>
+      <label>Note<input id="crNote" placeholder="e.g. Ad revenue, Dec 2026"></label>
+      <button id="crAdd" class="btn primary full">Add entry</button>
+      <p id="crMsg" class="msg"></p>
+      <label>Estimated earning rate shown to users (₹ per 1000 plays, optional)<input id="rateInput" type="number" min="0" step="0.01"></label>
+      <button id="saveRate" class="btn ghost full">Save rate</button>
+      <h3>Recent entries</h3><div id="creditsList"></div>
+    </div>
+
+    <div id="adsTab" hidden>
+      <label>Top ad HTML / script<textarea id="topAdCode" rows="3" placeholder="Paste approved ad snippet"></textarea></label>
+      <label class="check"><input type="checkbox" id="topAdOn"> Show top ad</label>
+      <label>Bottom ad HTML / script<textarea id="bottomAdCode" rows="3" placeholder="Paste approved ad snippet"></textarea></label>
+      <label class="check"><input type="checkbox" id="bottomAdOn"> Show bottom ad</label>
+      <button id="saveAds" class="btn primary full">Save ad settings</button>
+      <p id="adsMsg" class="msg"></p>
+    </div>
+  </div>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="eyes-data.js"></script>
+<script src="eyes-bg.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

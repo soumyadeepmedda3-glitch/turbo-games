@@ -1,44 +1,23 @@
-# Turbo Games — setup (Supabase + Cloudflare Pages, no card needed)
+# Turbo Games - setup notes
 
-Folder structure
-```
-public/        website (Cloudflare Pages output folder)
-functions/g/   Cloudflare Pages Function: serves uploaded games at /g/<slug>/...
-supabase/setup.sql   database + storage + security rules (run once)
-tools/ascii_eyes.py  eyes background generator
-worker/        OLD R2 worker, no longer used (kept as backup)
-```
+## Folders
+- public/            website (served by Cloudflare)
+- src/index.js       Cloudflare Worker: serves /g/<game>/... from Supabase with correct content-type
+- wrangler.jsonc     Cloudflare config (assets = public, Worker only for /g/*)
+- supabase/setup.sql      database part 1 (games, admin rules, storage)  - already run
+- supabase/setup_v2.sql   database part 2 (accounts, likes, saves, views, requests, earnings) - run once
+- tools/dev_server.py     local test server:  python tools/dev_server.py  ->  http://localhost:8000
+- tools/ascii_eyes.py     regenerates the eyes background
+- game-files/        ready-to-upload copy of Super Drift Worlds (backup)
 
-## 1) Supabase (one time)
-1. Authentication > Users: create the ONE admin user (email + password). Turn OFF "Allow new users to sign up".
-2. Open `supabase/setup.sql`, replace `YOUR_ADMIN_EMAIL` with that admin email.
-3. Supabase > SQL Editor > New query > paste the whole file > Run. (Creates tables, bucket `games`, admin-only rules.)
-4. `public/app.js` already contains the Project URL + publishable key.
+## Supabase checklist
+1. SQL Editor: run supabase/setup_v2.sql (after setup.sql).
+2. Authentication > Sign In / Providers > Email: "Allow new users to sign up" = ON, "Confirm email" = ON.
+3. Authentication > URL Configuration: Site URL = your live site link. Redirect URLs: add your live link with /** at the end, and http://localhost:8000/**
+4. Authentication > Emails > SMTP Settings: enable custom SMTP (Gmail: host smtp.gmail.com, port 465, user = your gmail, password = a Google App Password). Without this, confirmation/reset emails are NOT delivered to normal users.
 
-## 2) Add the first game
-Admin > Add game > title "Super Drift Worlds", category Racing > choose `game-files/Super_Drift_Worlds_upload.zip` > Upload ZIP game.
-
-## 3) Test locally
-```
-python tools/dev_server.py
-```
-Open http://localhost:8000 (admin: http://localhost:8000/#admin). `dev_server.py` also serves uploaded games like Cloudflare does.
-
-## 4) Set your contact email
-In `public/app.js` change `CONTACT_EMAIL` (top of the file). It is used by the "Submit Game" button and the Contact link.
-
-## 5) Deploy on Cloudflare Pages (free, no card)
-1. Put this folder on GitHub (repo root = the folder that contains `public/` and `functions/`).
-2. Cloudflare dashboard > Workers & Pages > Create > Pages > Connect to Git > pick the repo.
-3. Framework preset: None. Build command: empty. Build output directory: `public`. Save and Deploy.
-4. Supabase > Authentication > URL Configuration: set Site URL to your `https://<name>.pages.dev` address.
-5. Open `https://<name>.pages.dev/#admin`, sign in, upload Super Drift Worlds from `game-files/`.
+## Settings you edit
+- public/config.js : CONTACT_EMAIL
 
 ## Admin
-- Visitors never see an Admin button; only `/#admin` opens the login box (same email + password as in Supabase).
-- Admin can: upload ZIP, add HTTPS URL, thumbnails, edit, preview, publish/unpublish, delete, ads on/off.
-
-## Limits (checked Dec 2026)
-Supabase free: 1 GB storage, 50 MB per file, projects can pause when inactive.
-Cloudflare Pages free: unlimited static requests, but uploaded-game files go through a Function: 100,000 requests/day shared with Workers.
-Only upload games you trust: they run on your site's domain.
+Login with the admin account from the normal Login button (or open /#admin). The account menu then shows "Admin panel".
