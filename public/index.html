@@ -166,20 +166,21 @@
     <button id="submitLogin" class="btn primary full">Login / Sign up</button>
   </div>
   <div id="submitForm" hidden>
-    <p class="muted">Fill this in so we can track your request. Then your email app opens: attach the game ZIP and thumbnail and send.</p>
+    <p class="muted">Fill this in and upload your game ZIP here. Then your email app opens so you can send the thumbnail and details to our team.</p>
     <div class="two">
       <label>Game name<input id="sName" maxlength="100"></label>
       <label>Category<select id="sCat"><option>Racing</option><option>Arcade</option><option>Action</option><option>Puzzle</option><option>Other</option></select></label>
     </div>
     <label>WhatsApp number (with country code)<input id="sWa" type="tel" placeholder="+91 98765 43210" maxlength="30"></label>
     <label>Short description + controls<textarea id="sDesc" rows="3" maxlength="1000"></textarea></label>
-    <label>Download link (optional, if the ZIP is over 25 MB)<input id="sLink" type="url" placeholder="https://drive.google.com/…"></label>
-    <details class="send"><summary>What to attach in the email</summary><ul>
-      <li>One <b>ZIP</b> with <code>index.html</code> at the top (HTML5, WebGL, Three.js, Phaser, Unity WebGL)</li>
-      <li>A <b>thumbnail</b> (PNG or JPG, under 2 MB)</li>
+    <label>Game ZIP (max 50 MB, <code>index.html</code> at the top)<input id="sZip" type="file" accept=".zip,application/zip"></label><button type="button" class="btn ghost sm" data-clear="sZip">✕ Remove selected file</button>
+    <label>Download link (only if your ZIP is bigger than 50 MB)<input id="sLink" type="url" placeholder="https://drive.google.com/…"></label>
+    <details class="send"><summary>What to send in the email</summary><ul>
+      <li>Your <b>thumbnail</b> (PNG or JPG, under 2 MB) and any screenshots</li>
+      <li>Your ZIP can be HTML5, WebGL, Three.js, Phaser or Unity WebGL</li>
       <li>File names: only letters, numbers and <code>- _ .</code>, no spaces</li>
       <li>You must <b>own the game</b> (code, art, music) or have permission to publish it</li></ul></details>
-    <button id="sGo" class="btn primary full">Save request &amp; open email</button>
+    <button id="sGo" class="btn primary full">Upload game &amp; open email</button>
     <p id="sMsg" class="msg"></p>
   </div>
 </div></div>
@@ -202,6 +203,7 @@
       <label>…or thumbnail URL<input id="newImage" type="url" placeholder="https://… (optional)"></label>
       <label>Upload game ZIP<input id="zipFile" type="file" accept=".zip"></label>
       <button type="button" class="btn ghost sm" data-clear="zipFile">✕ Remove selected file</button>
+      <p id="pendingZipNote" class="msg ok" hidden></p><button type="button" id="pendingZipRemove" class="btn ghost sm" hidden>✕ Don't use the request ZIP</button>
       <p class="muted small">ZIP must contain an index.html (top level or one folder deep). Files go to your private Supabase storage.</p>
       <button id="uploadZip" class="btn primary full">Upload ZIP game</button>
       <div class="or">OR ADD AN EXTERNAL GAME URL</div>

@@ -298,8 +298,8 @@ function accSaved() {
 }
 async function accSubs() {
   const rows = await ok(sb.from('submissions').select('*').order('created_at', { ascending: false }));
-  $('accSubs').innerHTML = (rows.length ? rows.map((r) => `<div class="list-row"><div class="t"><b>${esc(r.game_name)}</b><small>${esc(r.category)} · sent ${dateStr(r.created_at)}${r.admin_note ? ' · Note: ' + esc(r.admin_note) : ''}</small></div>
-    <div class="row-actions"><span class="st ${r.status}">${r.status === 'approved' ? 'Approved' : r.status === 'rejected' ? 'Rejected' : 'Pending'}</span>${r.status === 'pending' ? `<button class="danger" data-sub-del="${r.id}">Cancel</button>` : ''}</div></div>`).join('')
+  $('accSubs').innerHTML = (rows.length ? rows.map((r) => `<div class="list-row"><div class="t"><b>${esc(r.game_name)}</b><small>${esc(r.category)} · sent ${dateStr(r.created_at)}${r.zip_path ? ' · 📦 ZIP uploaded' : ''}${r.admin_note ? ' · Note: ' + esc(r.admin_note) : ''}</small></div>
+    <div class="row-actions"><span class="st ${r.status}">${r.status === 'approved' ? 'Approved' : r.status === 'rejected' ? 'Rejected' : 'Pending'}</span>${r.status === 'pending' ? `<button class="danger" data-sub-del="${r.id}" data-zip="${esc(r.zip_path || '')}">Cancel</button>` : ''}</div></div>`).join('')
     : '<p class="muted">You have not sent any game requests yet.</p>') + '<button class="btn primary full submit-open">Submit a game</button>';
 }
 async function accMine() {
@@ -343,7 +343,7 @@ async function accMoney() {
 $('accountModal').addEventListener('click', async (e) => {
   const p = e.target.closest('[data-acc-play]'); if (p) { closeModal('accountModal'); return playGame(games.find((g) => g.id === p.dataset.accPlay)); }
   const d = e.target.closest('[data-sub-del]');
-  if (d && confirm('Cancel this request?')) { try { await ok(sb.from('submissions').delete().eq('id', d.dataset.subDel)); renderAcc(); } catch (err) { toast(friendly(err), 'err'); } }
+  if (d && confirm('Cancel this request?')) { try { await ok(sb.from('submissions').delete().eq('id', d.dataset.subDel)); if (d.dataset.zip) await sb.storage.from('submissions').remove([d.dataset.zip]); renderAcc(); } catch (err) { toast(friendly(err), 'err'); } }
 });
 
 /* ---------- submit a game (login required) ---------- */
@@ -354,20 +354,39 @@ function openSubmit() {
 document.addEventListener('click', (e) => { if (e.target.closest('.submit-open')) { e.preventDefault(); closeModal('accountModal'); closeModal('authModal'); openSubmit(); } });
 $('submitLogin').onclick = () => { closeModal('submitModal'); openAuth('login', 'Login or create a free account to submit your game.', openSubmit); };
 $('sGo').onclick = async () => {
+  let uploaded = null;
   try {
-    const name = $('sName').value.trim(), wa = $('sWa').value.trim(), desc = $('sDesc').value.trim(), link = $('sLink').value.trim();
+    const name = $('sName').value.trim(), wa = $('sWa').value.trim(), desc = $('sDesc').value.trim(), link = $('sLink').value.trim(), zf = $('sZip').files[0];
     if (!name) throw new Error('Enter your game name.');
     if (wa.replace(/\D/g, '').length < 8) throw new Error('Enter a valid WhatsApp number with country code.');
     if (link && !/^https:\/\//i.test(link)) throw new Error('The download link must start with https://');
-    $('sGo').disabled = true; msg('sMsg', 'Saving…');
-    await ok(sb.from('submissions').insert({ game_name: name, category: $('sCat').value, whatsapp: wa, description: desc, link }));
-    const body = [`Game name: ${name}`, `Category: ${$('sCat').value}`, `My account email: ${user.email}`, `WhatsApp: ${wa}`, `Description / controls: ${desc}`, `Download link: ${link || '(ZIP attached)'}`, '',
-      'I confirm that I own this game or have permission to publish it: YES', '', '(Please attach the game ZIP and the thumbnail image)'].join('\n');
+    if (!zf && !link) throw new Error('Upload your game ZIP, or paste a download link if it is bigger than 50 MB.');
+    $('sGo').disabled = true;
+    if (zf) {
+      if (!/\.zip$/i.test(zf.name)) throw new Error('Please choose a .zip file.');
+      if (zf.size > 50 * MB) throw new Error('Your ZIP is bigger than 50 MB. Upload it to Google Drive or WeTransfer and paste the link instead.');
+      msg('sMsg', 'Checking your ZIP…'); await inspectZip(zf);
+    }
+    let zip_path = null;
+    if (zf) {
+      msg('sMsg', 'Uploading your game… please wait and keep this page open.');
+      zip_path = `${user.id}/${Date.now()}.zip`;
+      await ok(sb.storage.from('submissions').upload(zip_path, zf, { contentType: 'application/zip' }));
+      uploaded = zip_path;
+    }
+    await ok(sb.from('submissions').insert({ game_name: name, category: $('sCat').value, whatsapp: wa, description: desc, link, zip_path }));
+    uploaded = null;
+    const body = [`Game name: ${name}`, `Category: ${$('sCat').value}`, `My account email: ${user.email}`, `WhatsApp: ${wa}`, `Description / controls: ${desc}`,
+      `Game ZIP: ${zf ? 'uploaded on the website (see my request in the admin panel)' : 'not uploaded, download link: ' + link}`, '',
+      'Hello Turbo Games team, I have sent my game. Please review it and publish it.', 'I confirm that I own this game or have permission to publish it: YES', '', '(Please attach the thumbnail image to this email)'].join('\n');
     const mail = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Game submission: ' + name)}&body=${encodeURIComponent(body)}`;
-    msg('sMsg', `Request saved as Pending. Your email app is opening: attach the ZIP and thumbnail and send it to ${CONTACT_EMAIL}.`, 'ok');
-    ['sName', 'sWa', 'sDesc', 'sLink'].forEach((id) => { $(id).value = ''; });
+    msg('sMsg', `Game uploaded. Request saved as Pending. Your email app is opening: attach your thumbnail and send it to ${CONTACT_EMAIL}.`, 'ok');
+    ['sName', 'sWa', 'sDesc', 'sLink', 'sZip'].forEach((id) => { $(id).value = ''; });
     window.location.href = mail;
-  } catch (e) { msg('sMsg', friendly(e), 'err'); }
+  } catch (e) {
+    if (uploaded) { try { await sb.storage.from('submissions').remove([uploaded]); } catch {} }
+    msg('sMsg', friendly(e), 'err');
+  }
   $('sGo').disabled = false;
 };
 
@@ -428,37 +447,56 @@ async function pool(items, n, fn) {
   let i = 0, done = 0;
   await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const it = items[i++]; await fn(it); done++; upMsg(`Uploading ${done}/${items.length}…`); } }));
 }
-function clearAddForm() { ['newTitle', 'newDescription', 'externalUrl', 'newImage', 'newOwner', 'zipFile', 'newImageFile'].forEach((id) => { $(id).value = ''; }); }
+function clearAddForm() { ['newTitle', 'newDescription', 'externalUrl', 'newImage', 'newOwner', 'zipFile', 'newImageFile'].forEach((id) => { $(id).value = ''; }); setPendingZip(null); }
 $('clearForm').onclick = () => { clearAddForm(); upMsg(''); };
 
 async function finishPublish(base) {
-  if (base.owner) {
-    await ok(sb.from('game_owners').upsert({ game_id: base.id, owner_email: base.owner }));
-    const pend = await ok(sb.from('submissions').select('id,game_name').eq('status', 'pending').eq('user_email', base.owner));
-    const hit = pend.find((p) => p.game_name.trim().toLowerCase() === base.title.toLowerCase()) || (pend.length === 1 ? pend[0] : null);
-    if (hit) await ok(sb.from('submissions').update({ status: 'approved', game_id: base.id }).eq('id', hit.id));
+  if (base.owner) await ok(sb.from('game_owners').upsert({ game_id: base.id, owner_email: base.owner }));
+  let hit = null;
+  if (pendingZip) hit = { id: pendingZip.subId, zip_path: pendingZip.path };
+  else if (base.owner) {
+    const pend = await ok(sb.from('submissions').select('id,game_name,zip_path').eq('status', 'pending').eq('user_email', base.owner));
+    hit = pend.find((p) => p.game_name.trim().toLowerCase() === base.title.toLowerCase()) || (pend.length === 1 ? pend[0] : null);
   }
+  if (hit) {
+    await ok(sb.from('submissions').update({ status: 'approved', game_id: base.id, zip_path: null }).eq('id', hit.id));
+    if (hit.zip_path) await sb.storage.from('submissions').remove([hit.zip_path]);   // free the storage
+  }
+  setPendingZip(null);
+}
+/* ZIP from a user's request, held in memory until the admin publishes it */
+let pendingZip = null;
+function setPendingZip(o) {
+  pendingZip = o;
+  $('pendingZipNote').hidden = $('pendingZipRemove').hidden = !o;
+  if (o) { $('pendingZipNote').textContent = `📦 Using the ZIP from the request: ${o.name} (${(o.blob.size / MB).toFixed(1)} MB). Click "Upload ZIP game" to publish it.`; $('zipFile').value = ''; }
+}
+$('pendingZipRemove').onclick = () => setPendingZip(null);
+async function inspectZip(src) {
+  const zip = await JSZip.loadAsync(src);
+  const files = Object.values(zip.files).filter((x) => !x.dir && !x.name.startsWith('__MACOSX/') && !/(^|\/)\./.test(x.name));
+  const names = files.map((x) => x.name);
+  const idx = names.find((n) => n.toLowerCase() === 'index.html') || names.find((n) => /^[^/]+\/index\.html$/i.test(n));
+  if (!idx) throw new Error('The ZIP must contain index.html at its top level (or one folder deep).');
+  const root = idx.slice(0, idx.length - 'index.html'.length);
+  const list = files.filter((x) => x.name.startsWith(root)).map((x) => ({ f: x, path: x.name.slice(root.length) }));
+  const bad = list.find((i) => !FILE_OK.test(i.path) || i.path.includes('..'));
+  if (bad) throw new Error(`File name not allowed: "${bad.path}". Use only letters, numbers and - _ . ( ) in file names (no spaces).`);
+  const big = list.find((i) => ((i.f._data && i.f._data.uncompressedSize) || 0) > 50 * MB);
+  if (big) throw new Error(`"${big.path}" is bigger than 50 MB (free-plan limit per file).`);
+  return { list, entry: idx.slice(root.length) };
 }
 $('uploadZip').onclick = async () => {
   let created = null;
   try {
-    const f = $('zipFile').files[0]; if (!f) throw new Error('Choose a ZIP file.');
-    if (f.size > 100 * MB) throw new Error('ZIP is larger than 100 MB.');
+    const src = $('zipFile').files[0] || (pendingZip && pendingZip.blob);
+    if (!src) throw new Error('Choose a ZIP file.');
+    if (src.size > 100 * MB) throw new Error('ZIP is larger than 100 MB.');
     upMsg('Reading ZIP…');
-    const zip = await JSZip.loadAsync(f);
-    const files = Object.values(zip.files).filter((x) => !x.dir && !x.name.startsWith('__MACOSX/') && !/(^|\/)\./.test(x.name));
-    const names = files.map((x) => x.name);
-    const idx = names.find((n) => n.toLowerCase() === 'index.html') || names.find((n) => /^[^/]+\/index\.html$/i.test(n));
-    if (!idx) throw new Error('ZIP must contain index.html at its root or one folder deep.');
-    const root = idx.slice(0, idx.length - 'index.html'.length);
-    const list = files.filter((x) => x.name.startsWith(root)).map((x) => ({ f: x, path: x.name.slice(root.length) }));
-    const bad = list.find((i) => !FILE_OK.test(i.path) || i.path.includes('..'));
-    if (bad) throw new Error(`File name not allowed: "${bad.path}". Use only letters, numbers and - _ . ( ) in file names.`);
-    const big = list.find((i) => ((i.f._data && i.f._data.uncompressedSize) || 0) > 50 * MB);
-    if (big) throw new Error(`"${big.path}" is bigger than 50 MB (free-plan limit per file).`);
+    const { list, entry } = await inspectZip(src);
     const base = await newGameBase();
     const image = (await uploadThumb(base.id, $('newImageFile'))) || $('newImage').value.trim();
-    await ok(sb.from('games').insert({ id: base.id, title: base.title, category: base.category, description: base.description, image, kind: 'zip', entry: idx.slice(root.length), published: false }));
+    await ok(sb.from('games').insert({ id: base.id, title: base.title, category: base.category, description: base.description, image, kind: 'zip', entry, published: false }));
     created = { id: base.id, kind: 'zip', image };
     await pool(list, 4, async (i) => {
       const blob = await i.f.async('blob');
@@ -523,19 +561,33 @@ async function loadSubs() {
   try {
     const rows = await ok(sb.from('submissions').select('*').order('created_at', { ascending: false }).limit(100));
     $('subsList').innerHTML = rows.length ? rows.map((r) => `<div class="list-row"><div class="t"><b>${esc(r.game_name)}</b> <span class="st ${r.status}">${r.status}</span>
-      <small>${esc(r.category)} · ${dateStr(r.created_at)}<br>Email: ${esc(r.user_email)} · WhatsApp: ${esc(r.whatsapp)}${r.link ? '<br>Link: <a href="' + esc(r.link) + '" target="_blank" rel="noopener noreferrer">' + esc(r.link) + '</a>' : ''}${r.description ? '<br>' + esc(r.description) : ''}</small></div>
-      <div class="row-actions"><button class="btn ghost sm" data-sub="use" data-id="${r.id}">Use in Add game</button><button class="btn ghost sm" data-sub="approved" data-id="${r.id}">Approve</button><button class="btn ghost sm" data-sub="rejected" data-id="${r.id}">Reject</button><button class="btn ghost sm" data-sub="pending" data-id="${r.id}">Pending</button></div></div>`).join('')
+      <small>${esc(r.category)} · ${dateStr(r.created_at)}<br>Email: ${esc(r.user_email)} · WhatsApp: ${esc(r.whatsapp)}${r.zip_path ? '<br>📦 Game ZIP uploaded' : ''}${r.link ? '<br>Link: <a href="' + esc(r.link) + '" target="_blank" rel="noopener noreferrer">' + esc(r.link) + '</a>' : ''}${r.description ? '<br>' + esc(r.description) : ''}</small></div>
+      <div class="row-actions">${r.zip_path ? `<button class="btn ghost sm" data-sub="zipdl" data-id="${r.id}">Download ZIP</button><button class="btn ghost sm" data-sub="zipdel" data-id="${r.id}">Delete ZIP</button>` : ''}<button class="btn ghost sm" data-sub="use" data-id="${r.id}">Use in Add game</button><button class="btn ghost sm" data-sub="approved" data-id="${r.id}">Approve</button><button class="btn ghost sm" data-sub="rejected" data-id="${r.id}">Reject</button><button class="btn ghost sm" data-sub="pending" data-id="${r.id}">Pending</button></div></div>`).join('')
       : '<p class="muted">No requests yet.</p>';
-    $('subsList').dataset.rows = JSON.stringify(rows.map((r) => ({ id: r.id, game_name: r.game_name, category: r.category, user_email: r.user_email, description: r.description })));
+    $('subsList').dataset.rows = JSON.stringify(rows.map((r) => ({ id: r.id, game_name: r.game_name, category: r.category, user_email: r.user_email, description: r.description, zip_path: r.zip_path })));
   } catch (e) { $('subsList').innerHTML = `<p class="msg err">${esc(friendly(e))}</p>`; }
 }
 $('subsList').onclick = async (e) => {
   const b = e.target.closest('[data-sub]'); if (!b) return;
   try {
+    const row = JSON.parse($('subsList').dataset.rows).find((x) => x.id === b.dataset.id);
+    if (b.dataset.sub === 'zipdl') {
+      const { data, error } = await sb.storage.from('submissions').createSignedUrl(row.zip_path, 300);
+      if (error) throw error; window.open(data.signedUrl, '_blank', 'noopener'); return;
+    }
+    if (b.dataset.sub === 'zipdel') {
+      if (!confirm('Delete the uploaded ZIP of this request?')) return;
+      await ok(sb.storage.from('submissions').remove([row.zip_path])); await ok(sb.from('submissions').update({ zip_path: null }).eq('id', row.id)); return loadSubs();
+    }
     if (b.dataset.sub === 'use') {
-      const r = JSON.parse($('subsList').dataset.rows).find((x) => x.id === b.dataset.id);
-      $('newTitle').value = r.game_name; $('newCategory').value = CATS.includes(r.category) ? r.category : 'Other'; $('newOwner').value = r.user_email; $('newDescription').value = r.description || '';
-      adminTab('add'); return toast('Form filled. Choose the ZIP and upload.');
+      $('newTitle').value = row.game_name; $('newCategory').value = CATS.includes(row.category) ? row.category : 'Other'; $('newOwner').value = row.user_email; $('newDescription').value = row.description || '';
+      adminTab('add');
+      if (row.zip_path) {
+        toast('Downloading the ZIP…');
+        const { data, error } = await sb.storage.from('submissions').download(row.zip_path); if (error) throw error;
+        setPendingZip({ blob: data, path: row.zip_path, subId: row.id, name: row.game_name + '.zip' }); toast('Form and ZIP are ready. Check the details, then upload.', 'ok');
+      } else toast('Form filled. Choose the ZIP and upload.');
+      return;
     }
     const note = b.dataset.sub === 'rejected' ? (prompt('Short note for the user (optional):') || '') : '';
     await ok(sb.from('submissions').update({ status: b.dataset.sub, admin_note: note }).eq('id', b.dataset.id)); loadSubs();
