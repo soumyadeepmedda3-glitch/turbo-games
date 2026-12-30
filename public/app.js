@@ -167,30 +167,35 @@ const isPhone = () => mq('(max-width:820px)');
 const slotKey = {};
 function paintSlot(id, boxId, code, on) {            // re-draws a slot only when its code or screen type changed
   const key = on && code ? (isPhone() ? 'm|' : 'd|') + code : '';
-  if (key === slotKey[id]) return;
+  if (key === slotKey[id]) return Promise.resolve();
   slotKey[id] = key;
-  applyAd($(id), $(boxId), code, !!key);
+  return applyAd($(id), $(boxId), code, !!key);
 }
 const adCode = (k) => (isPhone() ? settings[k + 'M'] : settings[k]) || '';
 function paintHomeAd() { paintSlot('topAd', 'topAdContent', adCode('topAd'), settings.topAdOn === '1'); }
 function paintPlayerAds() {
-  paintSlot('playerTopAd', 'playerTopAdContent', adCode('playerTopAd'), settings.playerTopAdOn === '1');
+  const top = paintSlot('playerTopAd', 'playerTopAdContent', adCode('playerTopAd'), settings.playerTopAdOn === '1');
   const wide = mq('(min-width:1100px)');             // side ad: large screens only
-  paintSlot('playerSideAd', 'playerSideAdContent', wide ? settings.playerSideAd : '', settings.playerSideAdOn === '1');
+  const side = paintSlot('playerSideAd', 'playerSideAdContent', wide ? settings.playerSideAd : '', settings.playerSideAdOn === '1');
+  return Promise.all([top, side]);
 }
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { paintHomeAd(); if (!$('player').hidden) paintPlayerAds(); }, 300); });
+let playToken = 0;
 function playGame(g, fromAdmin = false) {
   if (!g) return;
+  const token = ++playToken;
   currentGame = fromAdmin ? { ...g, __preview: true } : g;
   $('playingTitle').textContent = g.title;
-  $('gameFrame').src = gameSrc(g);
+  $('gameFrame').src = 'about:blank';
   $('player').hidden = false; syncScroll();
   previewing = fromAdmin;
   if (fromAdmin) closeModal('adminModal'); else countView(g);
-  paintPlayerActions(); paintPlayerAds();
+  paintPlayerActions();
+  // wait (max ~1.2 s) for the thin ad strip, so the game does not get resized after it starts
+  paintPlayerAds().then(() => { if (token === playToken && currentGame) $('gameFrame').src = gameSrc(g); });
 }
 function closePlayer() {
-  $('gameFrame').src = 'about:blank'; $('player').hidden = true; currentGame = null; syncScroll();
+  playToken++; $('gameFrame').src = 'about:blank'; $('player').hidden = true; currentGame = null; syncScroll();
   if (previewing) { previewing = false; openModal('adminModal'); }
   renderAll();
 }
@@ -202,21 +207,26 @@ $('pSave').onclick = () => currentGame && toggle('save', currentGame.id);
 /* ---------- ads ---------- */
 function applyAd(section, box, html, on) {
   section.hidden = !(on && html);
-  if (section.hidden) return;
+  if (section.hidden) return Promise.resolve();
   box.innerHTML = '';
   if (/adsbygoogle/i.test(html)) {                       // Google AdSense: runs directly in the page
-    try { const r = document.createRange(); r.selectNode(box); box.append(r.createContextualFragment(html)); } catch { box.textContent = 'Ad could not be displayed.'; }
-    return;
+    try { const r = document.createRange(); r.selectNode(box); box.append(r.createContextualFragment(html)); } catch { section.hidden = true; }
+    return Promise.resolve();
   }
   // Any other network (e.g. Adsterra): run its code inside an isolated sandboxed frame.
-  // Reason: many of these scripts use document.write (it would wipe our page) and we do not want
-  // third-party code to read the site's login session.
+  // (many of these scripts use document.write, which would wipe our page, and we do not want
+  // third-party code to read the site's login session.)
   const w = /['"]?width['"]?\s*:\s*(\d+)/i.exec(html), h = /['"]?height['"]?\s*:\s*(\d+)/i.exec(html);
   const f = document.createElement('iframe');
-  f.width = w ? w[1] : 300; f.height = h ? h[1] : 250; f.title = 'Advertisement'; f.loading = 'lazy';
+  f.width = w ? w[1] : 300; f.height = h ? h[1] : 250; f.title = 'Advertisement';
   f.setAttribute('scrolling', 'no'); f.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
   f.srcdoc = '<!doctype html><html><body style="margin:0;overflow:hidden">' + html + '</body></html>';
-  box.append(f);
+  section.hidden = true;                                  // no empty gap: show the slot only after the ad has loaded
+  return new Promise((done) => {
+    f.addEventListener('load', () => { section.hidden = false; done(); });
+    setTimeout(done, 1200);
+    box.append(f);
+  });
 }
 async function loadSettings() {
   if (!sb) return;

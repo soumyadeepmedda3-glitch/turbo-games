@@ -111,3 +111,10 @@ footer{border-top:1px solid rgba(255,255,255,.06);margin-top:30px;background:rgb
 .ad-slot iframe{display:block;margin:0 auto;border:0;max-width:100%}
 
 .ad-slot{overflow:hidden;max-width:100%}html{overflow-x:hidden}
+
+/* phones: ads take no extra room (no dashed box, no big padding) */
+@media(max-width:820px){
+  .ad-slot{margin:4px 0 8px;padding:0;border:0;background:none}
+  .ad-slot>span{display:block;margin:0 0 2px;font-size:9px;line-height:1;opacity:.6}
+  .ad-slot iframe{margin:0 auto}
+}
