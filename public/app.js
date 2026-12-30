@@ -162,6 +162,23 @@ function countView(g) {
   sb.rpc('record_view', { p_game: g.id }).then(() => {}, () => {});
   g.views = (g.views || 0) + 1;
 }
+const mq = (q) => !!(window.matchMedia && window.matchMedia(q).matches);
+const isPhone = () => mq('(max-width:820px)');
+const slotKey = {};
+function paintSlot(id, boxId, code, on) {            // re-draws a slot only when its code or screen type changed
+  const key = on && code ? (isPhone() ? 'm|' : 'd|') + code : '';
+  if (key === slotKey[id]) return;
+  slotKey[id] = key;
+  applyAd($(id), $(boxId), code, !!key);
+}
+const adCode = (k) => (isPhone() ? settings[k + 'M'] : settings[k]) || '';
+function paintHomeAd() { paintSlot('topAd', 'topAdContent', adCode('topAd'), settings.topAdOn === '1'); }
+function paintPlayerAds() {
+  paintSlot('playerTopAd', 'playerTopAdContent', adCode('playerTopAd'), settings.playerTopAdOn === '1');
+  const wide = mq('(min-width:1100px)');             // side ad: large screens only
+  paintSlot('playerSideAd', 'playerSideAdContent', wide ? settings.playerSideAd : '', settings.playerSideAdOn === '1');
+}
+let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { paintHomeAd(); if (!$('player').hidden) paintPlayerAds(); }, 300); });
 function playGame(g, fromAdmin = false) {
   if (!g) return;
   currentGame = fromAdmin ? { ...g, __preview: true } : g;
@@ -170,7 +187,7 @@ function playGame(g, fromAdmin = false) {
   $('player').hidden = false; syncScroll();
   previewing = fromAdmin;
   if (fromAdmin) closeModal('adminModal'); else countView(g);
-  paintPlayerActions();
+  paintPlayerActions(); paintPlayerAds();
 }
 function closePlayer() {
   $('gameFrame').src = 'about:blank'; $('player').hidden = true; currentGame = null; syncScroll();
@@ -187,15 +204,26 @@ function applyAd(section, box, html, on) {
   section.hidden = !(on && html);
   if (section.hidden) return;
   box.innerHTML = '';
-  try { const r = document.createRange(); r.selectNode(box); box.append(r.createContextualFragment(html)); } catch { box.textContent = 'Ad could not be displayed.'; }
+  if (/adsbygoogle/i.test(html)) {                       // Google AdSense: runs directly in the page
+    try { const r = document.createRange(); r.selectNode(box); box.append(r.createContextualFragment(html)); } catch { box.textContent = 'Ad could not be displayed.'; }
+    return;
+  }
+  // Any other network (e.g. Adsterra): run its code inside an isolated sandboxed frame.
+  // Reason: many of these scripts use document.write (it would wipe our page) and we do not want
+  // third-party code to read the site's login session.
+  const w = /['"]?width['"]?\s*:\s*(\d+)/i.exec(html), h = /['"]?height['"]?\s*:\s*(\d+)/i.exec(html);
+  const f = document.createElement('iframe');
+  f.width = w ? w[1] : 300; f.height = h ? h[1] : 250; f.title = 'Advertisement'; f.loading = 'lazy';
+  f.setAttribute('scrolling', 'no'); f.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
+  f.srcdoc = '<!doctype html><html><body style="margin:0;overflow:hidden">' + html + '</body></html>';
+  box.append(f);
 }
 async function loadSettings() {
   if (!sb) return;
   try {
     const rows = await ok(sb.from('settings').select('*'));
     settings = Object.fromEntries((rows || []).map((r) => [r.key, r.value]));
-    applyAd($('topAd'), $('topAdContent'), settings.topAd, settings.topAdOn === '1');
-    applyAd($('bottomAd'), $('bottomAdContent'), settings.bottomAd, settings.bottomAdOn === '1');
+    paintHomeAd();
   } catch (e) { console.warn('Settings unavailable', e); }
 }
 
@@ -618,11 +646,13 @@ $('creditsList').onclick = async (e) => {
   try { await ok(sb.from('credits').delete().eq('id', d.dataset.crDel)); loadCredits(); } catch (err) { toast(friendly(err), 'err'); }
 };
 
-function loadAdForm() { $('topAdCode').value = settings.topAd || ''; $('bottomAdCode').value = settings.bottomAd || ''; $('topAdOn').checked = settings.topAdOn === '1'; $('bottomAdOn').checked = settings.bottomAdOn === '1'; }
+const AD_TEXT = [['topAd', 'topAdCode'], ['topAdM', 'topAdMCode'], ['playerTopAd', 'playerTopAdCode'], ['playerTopAdM', 'playerTopAdMCode'], ['playerSideAd', 'playerSideAdCode']];
+const AD_ON = ['topAdOn', 'playerTopAdOn', 'playerSideAdOn'];
+function loadAdForm() { AD_TEXT.forEach(([k, id]) => { $(id).value = settings[k] || ''; }); AD_ON.forEach((k) => { $(k).checked = settings[k] === '1'; }); }
 $('saveAds').onclick = async () => {
   try {
-    await ok(sb.from('settings').upsert([{ key: 'topAd', value: $('topAdCode').value }, { key: 'bottomAd', value: $('bottomAdCode').value },
-      { key: 'topAdOn', value: $('topAdOn').checked ? '1' : '0' }, { key: 'bottomAdOn', value: $('bottomAdOn').checked ? '1' : '0' }]));
+    const rows = AD_TEXT.map(([k, id]) => ({ key: k, value: $(id).value })).concat(AD_ON.map((k) => ({ key: k, value: $(k).checked ? '1' : '0' })));
+    await ok(sb.from('settings').upsert(rows));
     msg('adsMsg', 'Advertisement settings saved.', 'ok'); loadSettings();
   } catch (e) { msg('adsMsg', friendly(e), 'err'); }
 };

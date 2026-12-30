@@ -77,9 +77,6 @@
     <div class="empty" id="empty" hidden>No games found.</div>
     <div class="more"><span id="shownInfo" class="muted"></span><button id="showMore" class="btn ghost" hidden>Show more games</button></div>
   </section>
-
-  <section class="ad-slot ad-wide" id="bottomAd" hidden><span>ADVERTISEMENT</span><div id="bottomAdContent"></div></section>
-
   <section class="block about" id="about">
     <div class="eyebrow">BUILT FOR PLAYERS</div>
     <h2>Small clicks. <span class="grad">Big adventures.</span></h2>
@@ -127,7 +124,11 @@
       <button id="fullscreen" class="act" aria-label="Fullscreen"><svg class="ico"><use href="#i-expand"/></svg></button>
     </div>
   </div>
-  <iframe id="gameFrame" title="Game" allow="fullscreen; gamepad; autoplay; accelerometer; gyroscope" allowfullscreen></iframe>
+  <section class="ad-slot ad-slim" id="playerTopAd" hidden><span>ADVERTISEMENT</span><div id="playerTopAdContent"></div></section>
+  <div class="player-body">
+    <iframe id="gameFrame" title="Game" allow="fullscreen; gamepad; autoplay; accelerometer; gyroscope" allowfullscreen></iframe>
+    <aside class="ad-slot ad-side" id="playerSideAd" hidden><span>ADVERTISEMENT</span><div id="playerSideAdContent"></div></aside>
+  </div>
 </div>
 
 <!-- Login / sign up / reset -->
@@ -244,10 +245,18 @@
     </div>
 
     <div id="adsTab" hidden>
-      <label>Top ad HTML / script<textarea id="topAdCode" rows="3" placeholder="Paste approved ad snippet"></textarea></label>
-      <label class="check"><input type="checkbox" id="topAdOn"> Show top ad</label>
-      <label>Bottom ad HTML / script<textarea id="bottomAdCode" rows="3" placeholder="Paste approved ad snippet"></textarea></label>
-      <label class="check"><input type="checkbox" id="bottomAdOn"> Show bottom ad</label>
+      <p class="muted small">Only small banners. The game itself is never covered. Paste a separate code for desktop and for phones, because a 728x90 banner is too wide for a phone.</p>
+      <h3>1) Homepage, strip under the top banner area</h3>
+      <label>Desktop code (728x90)<textarea id="topAdCode" rows="2" placeholder="Paste Adsterra 728x90 code"></textarea></label>
+      <label>Phone code (320x50)<textarea id="topAdMCode" rows="2" placeholder="Paste Adsterra 320x50 code"></textarea></label>
+      <label class="check"><input type="checkbox" id="topAdOn"> Show homepage ad</label>
+      <h3>2) Game page, thin strip above the game</h3>
+      <label>Desktop code (728x90)<textarea id="playerTopAdCode" rows="2" placeholder="Paste Adsterra 728x90 code"></textarea></label>
+      <label>Phone code (320x50)<textarea id="playerTopAdMCode" rows="2" placeholder="Paste Adsterra 320x50 code"></textarea></label>
+      <label class="check"><input type="checkbox" id="playerTopAdOn"> Show game-page top ad</label>
+      <h3>3) Game page, side of the game (large screens only)</h3>
+      <label>Code (160x300 recommended)<textarea id="playerSideAdCode" rows="2" placeholder="Paste Adsterra 160x300 code"></textarea></label>
+      <label class="check"><input type="checkbox" id="playerSideAdOn"> Show game-page side ad</label>
       <button id="saveAds" class="btn primary full">Save ad settings</button>
       <p id="adsMsg" class="msg"></p>
     </div>
