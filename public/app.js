@@ -104,8 +104,6 @@ function renderTrending() {
   $('trendingRow').innerHTML = top.map(cardHTML).join('');
 }
 function renderAll() {
-  $('gameCount').textContent = games.length;
-  $('playCount').textContent = fmt(games.reduce((s, g) => s + (g.views || 0), 0));
   renderChips(); renderGrid(); renderTrending();
 }
 
