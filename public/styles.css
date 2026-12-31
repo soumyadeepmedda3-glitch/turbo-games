@@ -74,7 +74,7 @@ select,input,textarea{font:inherit}
 .fab button.on{color:#ff4d79;border-color:#ff4d79}.fab button.on.sv{color:var(--accent2);border-color:var(--accent2)}
 .fab button.on svg{fill:currentColor}
 .info{padding:14px 16px 16px}.info h3{font-size:18px;font-weight:800;margin-bottom:4px}
-.info p{margin:0;color:var(--muted);font-size:13.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em}
+.info p{margin:0;color:var(--muted);font-size:13.5px;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em}
 .meta{display:flex;align-items:center;gap:14px;margin-top:12px;color:var(--muted);font-size:13px;font-weight:700}
 .meta span{display:inline-flex;align-items:center;gap:5px}.meta .ico{width:16px;height:16px}
 .meta .play{margin-left:auto;padding:8px 16px;font-size:12px;border-radius:10px}
